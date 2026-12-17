@@ -79,7 +79,7 @@ jobs:
           sed -i "s/PKG_VERSION:=.*/PKG_VERSION:=$(date +%Y%m%d.%H%M)~${SHA_smartdns:0:9}/" Makefile
           sed -i "s/PKG_SOURCE_VERSION:=.*/PKG_SOURCE_VERSION:=$SHA_smartdns/" Makefile
           sed -i "s/PKG_MIRROR_HASH:=skip/PKG_HASH:=skip/" Makefile
-          sed -i "s/DEPENDS:=+libpthread +libopenssl +libatomic/DEPENDS:=+libpthread +libopenssl +libatomic +zlib/" Makefile
+          sed -i "s/DEPENDS:=+libpthread +libopenssl/DEPENDS:=+libpthread +libopenssl +libatomic +zlib/" Makefile
           # sed -i 's|include ../../lang/rust/rust-package.mk|include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk|' Makefile
           # sed -i 's|MIRROR_HASH:=.*|MIRROR_HASH:=skip|' Makefile
           cat Makefile
