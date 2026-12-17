@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         arch:
-          - aarch64_cortex-a53-main
+          - qualcommax-ipq60xx-main
           - linux_x86_64
 
     steps:
@@ -73,15 +73,15 @@ jobs:
         if: matrix.arch != 'linux_x86_64'
         run: |
           mkdir openwrt-smartdns
-          # wget -O openwrt-smartdns/Makefile https://github.com/pymumu/smartdns/raw/fd9a592dbeecbca6fa53bf9ce1edafde1e335607/package/openwrt/Makefile
-          wget -O openwrt-smartdns/Makefile https://raw.githubusercontent.com/pymumu/smartdns/refs/heads/master/package/openwrt/Makefile
+          wget -O openwrt-smartdns/Makefile https://github.com/pymumu/smartdns/raw/fd9a592dbeecbca6fa53bf9ce1edafde1e335607/package/openwrt/Makefile
+          # wget -O openwrt-smartdns/Makefile https://raw.githubusercontent.com/pymumu/smartdns/refs/heads/master/package/openwrt/Makefile
           cd openwrt-smartdns
           sed -i "s/PKG_VERSION:=.*/PKG_VERSION:=$(date +%Y%m%d.%H%M)~${SHA_smartdns:0:9}/" Makefile
           sed -i "s/PKG_SOURCE_VERSION:=.*/PKG_SOURCE_VERSION:=$SHA_smartdns/" Makefile
           sed -i "s/PKG_MIRROR_HASH:=skip/PKG_HASH:=skip/" Makefile
           sed -i "s/DEPENDS:=+libpthread +libopenssl +libatomic/DEPENDS:=+libpthread +libopenssl +libatomic +zlib/" Makefile
-          sed -i 's|include ../../lang/rust/rust-package.mk|include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk|' Makefile
-          sed -i 's|MIRROR_HASH:=.*|MIRROR_HASH:=skip|' Makefile
+          # sed -i 's|include ../../lang/rust/rust-package.mk|include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk|' Makefile
+          # sed -i 's|MIRROR_HASH:=.*|MIRROR_HASH:=skip|' Makefile
           cat Makefile
 
       - name: Update luci-app-smartdns Makefile
@@ -147,7 +147,7 @@ jobs:
         with:
           tag_name: ${{ env.tag }}
           files: |
-            SmartDNS-aarch64_cortex-a53-*.zip
+            SmartDNS-qualcommax-ipq60xx-*.zip
             SmartDNS-linux*.zip
           body_path: ${{ github.workspace }}-nightly_builds_release_notes.txt
         continue-on-error: true
