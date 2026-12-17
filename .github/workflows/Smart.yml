@@ -22,17 +22,17 @@ jobs:
 
       - name: System update
         run: |
-          sudo -E apt-mark hold grub-efi-amd64-signed firefox snapd mysql* || true
+          sudo -E apt-mark hold grub-efi-amd64-signed snapd microsoft-edge-stable google-chrome-stable firefox postgresql* temurin-* *llvm* mysql* dotnet-sdk-* php* || true
           sudo -E apt-get -y update --allow-unauthenticated
           sudo -E apt-get -y full-upgrade
-          sudo -E apt-get -y install libc6 libssl-dev libatomic1 libjitterentropy3-dev libzstd-dev zlib1g-dev
+          sudo -E apt-get -y install libc6 libc6-dev libssl-dev libatomic1 libjitterentropy3-dev libzstd-dev zlib1g-dev pkg-config build-essential
           sudo -E systemctl daemon-reload
           sudo apt-get autoremove -y --purge
           sudo apt-get clean
 
       - name: Install latest UPX
         run: |
-          UPX_VERSION=$(curl -sSL -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/upx/upx/releases/latest" | grep '"tag_name":' | sed -E 's/.*"v([^"]+)".*/\1/')
+          UPX_VERSION=$(curl -fsSL -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" "https://api.github.com/repos/upx/upx/releases/latest" | grep '"tag_name":' | sed -E 's/.*"v([^"]+)".*/\1/')
           curl -L -o upx.tar.xz "https://github.com/upx/upx/releases/download/v${UPX_VERSION}/upx-${UPX_VERSION}-amd64_linux.tar.xz"
           tar -xf upx.tar.xz
           sudo mv upx-${UPX_VERSION}-amd64_linux/upx /usr/local/bin
@@ -51,6 +51,7 @@ jobs:
           echo "https://github.com/pymumu/smartdns/commits/$SHA_smartdns" >> "${{ github.workspace }}-nightly_builds_release_notes.txt"
 
       - name: Checkout code - luci-app-smartdns
+        if: matrix.arch != 'linux_x86_64'
         run: |
           git clone --recursive https://github.com/pymumu/luci-app-smartdns.git luci-app-smartdns
 
@@ -62,7 +63,7 @@ jobs:
           mv src/smartdns src/smartdns-x86_64
           upx --lzma --best src/smartdns-x86_64
           zip -j -9 SmartDNS-linux_x86_64.zip src/smartdns-x86_64
-          export LDFLAGS="-lssl -lcrypto -lz -lzstd -ljitterentropy"
+          export EXTRA_LDFLAGS="$(pkg-config --static --libs libcrypto)"
           ./package/build-pkg.sh --platform linux --arch x86_64 --static
           mv src/smartdns src/smartdns-x86_64-static
           upx --lzma --best src/smartdns-x86_64-static
@@ -72,12 +73,15 @@ jobs:
         if: matrix.arch != 'linux_x86_64'
         run: |
           mkdir openwrt-smartdns
-          wget -O openwrt-smartdns/Makefile https://github.com/pymumu/smartdns/raw/fd9a592dbeecbca6fa53bf9ce1edafde1e335607/package/openwrt/Makefile
+          # wget -O openwrt-smartdns/Makefile https://github.com/pymumu/smartdns/raw/fd9a592dbeecbca6fa53bf9ce1edafde1e335607/package/openwrt/Makefile
+          wget -O openwrt-smartdns/Makefile https://raw.githubusercontent.com/pymumu/smartdns/refs/heads/master/package/openwrt/Makefile
           cd openwrt-smartdns
           sed -i "s/PKG_VERSION:=.*/PKG_VERSION:=$(date +%Y%m%d.%H%M)~${SHA_smartdns:0:9}/" Makefile
           sed -i "s/PKG_SOURCE_VERSION:=.*/PKG_SOURCE_VERSION:=$SHA_smartdns/" Makefile
           sed -i "s/PKG_MIRROR_HASH:=skip/PKG_HASH:=skip/" Makefile
-          sed -i "s/DEPENDS:=+libpthread +libopenssl/DEPENDS:=+libpthread +libopenssl +libatomic/" Makefile
+          sed -i "s/DEPENDS:=+libpthread +libopenssl +libatomic/DEPENDS:=+libpthread +libopenssl +libatomic +zlib/" Makefile
+          sed -i 's|include ../../lang/rust/rust-package.mk|include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk|' Makefile
+          sed -i 's|MIRROR_HASH:=.*|MIRROR_HASH:=skip|' Makefile
           cat Makefile
 
       - name: Update luci-app-smartdns Makefile
@@ -94,6 +98,7 @@ jobs:
           ARCH: ${{ matrix.arch }}
           FEEDNAME: packages_ci
           PACKAGES: openwrt-smartdns luci-app-smartdns
+          V: sc
           FIXUP: 1
           NO_REFRESH_CHECK: true
 
