@@ -81,6 +81,7 @@ jobs:
           sed -i 's|MIRROR_HASH:=.*|MIRROR_HASH:=skip|' package/openwrt/Makefile
           cp package/openwrt/Makefile openwrt-smartdns/Makefile
           cat openwrt-smartdns/Makefile
+          rm package/openwrt/Makefile
 
       - name: Update luci-app-smartdns Makefile
         if: matrix.arch != 'linux_x86_64'
