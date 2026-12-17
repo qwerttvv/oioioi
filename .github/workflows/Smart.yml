@@ -79,6 +79,9 @@ jobs:
           sed -i "s/DEPENDS:=+libpthread +libopenssl +libatomic/DEPENDS:=+libpthread +libopenssl +libatomic +zlib/" package/openwrt/Makefile
           sed -i 's|include ../../lang/rust/rust-package.mk|include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk|' package/openwrt/Makefile
           sed -i 's|MIRROR_HASH:=.*|MIRROR_HASH:=skip|' package/openwrt/Makefile
+          sed -i '/^define Package\/smartdns-ui$/,/^endef$/ s|^\([[:space:]]*\)TITLE:=smartdns dashboard$|\1TITLE:=smartdns dashboard\n\1DEFAULT:=n|' package/openwrt/Makefile
+          sed -i '/^define Download\/smartdns-webui$/i ifdef CONFIG_PACKAGE_smartdns-ui' package/openwrt/Makefile
+          sed -i '/^\$(eval \$(call Download,smartdns-webui))$/a endif' package/openwrt/Makefile
           cp package/openwrt/Makefile openwrt-smartdns/Makefile
           cat openwrt-smartdns/Makefile
           rm package/openwrt/Makefile
