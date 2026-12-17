@@ -72,17 +72,15 @@ jobs:
       - name: Update openwrt-smartdns Makefile
         if: matrix.arch != 'linux_x86_64'
         run: |
-          mkdir openwrt-smartdns
-          wget -O openwrt-smartdns/Makefile https://github.com/pymumu/smartdns/raw/fd9a592dbeecbca6fa53bf9ce1edafde1e335607/package/openwrt/Makefile
-          # wget -O openwrt-smartdns/Makefile https://raw.githubusercontent.com/pymumu/smartdns/refs/heads/master/package/openwrt/Makefile
-          cd openwrt-smartdns
-          sed -i "s/PKG_VERSION:=.*/PKG_VERSION:=$(date +%Y%m%d.%H%M)~${SHA_smartdns:0:9}/" Makefile
-          sed -i "s/PKG_SOURCE_VERSION:=.*/PKG_SOURCE_VERSION:=$SHA_smartdns/" Makefile
-          sed -i "s/PKG_MIRROR_HASH:=skip/PKG_HASH:=skip/" Makefile
-          sed -i "s/DEPENDS:=+libpthread +libopenssl/DEPENDS:=+libpthread +libopenssl +libatomic +zlib/" Makefile
-          # sed -i 's|include ../../lang/rust/rust-package.mk|include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk|' Makefile
-          # sed -i 's|MIRROR_HASH:=.*|MIRROR_HASH:=skip|' Makefile
-          cat Makefile
+          mkdir -p openwrt-smartdns
+          sed -i "s/PKG_VERSION:=.*/PKG_VERSION:=$(date +%Y%m%d.%H%M)~${SHA_smartdns:0:9}/" package/openwrt/Makefile
+          sed -i "s/PKG_SOURCE_VERSION:=.*/PKG_SOURCE_VERSION:=$SHA_smartdns/" package/openwrt/Makefile
+          sed -i "s/PKG_MIRROR_HASH:=skip/PKG_HASH:=skip/" package/openwrt/Makefile
+          sed -i "s/DEPENDS:=+libpthread +libopenssl +libatomic/DEPENDS:=+libpthread +libopenssl +libatomic +zlib/" package/openwrt/Makefile
+          sed -i 's|include ../../lang/rust/rust-package.mk|include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk|' package/openwrt/Makefile
+          sed -i 's|MIRROR_HASH:=.*|MIRROR_HASH:=skip|' package/openwrt/Makefile
+          cp package/openwrt/Makefile openwrt-smartdns/Makefile
+          cat openwrt-smartdns/Makefile
 
       - name: Update luci-app-smartdns Makefile
         if: matrix.arch != 'linux_x86_64'
