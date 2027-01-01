@@ -13,7 +13,6 @@ jobs:
         arch:
           - qualcommax-ipq60xx-main
           - qualcommax-ipq60xx-25.12-SNAPSHOT
-          - qualcommax-ipq60xx-25.12.7
           - linux_x86_64
 
     steps:
